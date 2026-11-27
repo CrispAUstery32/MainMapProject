@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Map Project</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}">
+</head>
+<body>
+  {% include "topbar.html" %}
+
+  <video autoplay muted loop playsinline id="bg-video">
+    <source src="{{ url_for('static', filename='MainBackground.mp4') }}" type="video/mp4">
+  </video>
+
+  <div class="screen-anchor-right">
+    <main class="home-content">
+      <h1>Welcome to a new way to view student information</h1>
+      <br>
+      <p>With this project you will be able to visually see and filter student information, while being able to export the
+         map as HTML and the data as Excel or CSV</p>
+    </main>
+  </div>
+</body>
+</html>

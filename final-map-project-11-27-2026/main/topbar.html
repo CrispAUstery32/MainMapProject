@@ -1,0 +1,20 @@
+<style>
+  :root { --bar-h: 48px; }   /* height of the top bar; template.css uses it too */
+
+  #topbar { position: fixed; top: 0; left: 0; right: 0; height: var(--bar-h); z-index: 2000;
+            box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 0 16px;
+            background: #ffffff; border-bottom: 1px solid #dadce0;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .15); font: 14px Roboto, Arial, sans-serif; }
+  #topbar a { color: #202124; text-decoration: none; padding: 6px 12px; border-radius: 16px; }
+  #topbar a:hover { background: #f1f3f4; }
+  #topbar a.active { background: #e8f0fe; color: #1a73e8; }
+</style>
+<nav id="topbar">
+  {% for label, url in nav %}
+  <a href="{{ url }}" class="{{ 'active' if request.path == url }}">{{ label }}</a>
+  {% endfor %}
+</nav>
+<script>
+  // Tell the server this page is closing; it exits unless another page opens right after
+  window.addEventListener("pagehide", () => navigator.sendBeacon("/closing"));
+</script>

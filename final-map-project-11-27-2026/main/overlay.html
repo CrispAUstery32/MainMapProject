@@ -1,0 +1,148 @@
+<link rel="stylesheet" href="/template.css">
+{% include "topbar.html" %}
+
+<form id="panel" method="get" action="/map">
+  <div class="ttl">Map Filtering</div>
+
+  <div class="sec">
+    <div class="sec-title">Filter by data source</div>
+    <div class="opts">
+      {% for s in sources %}
+      <label class="pick"><input type="radio" name="src" value="{{ s }}" {{ 'checked' if s == src }}><span class="chip">{{ s }}</span></label>
+      {% endfor %}
+      <label class="chip">+ Choose file<input type="file" name="file" accept=".csv" form="upload" hidden></label>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title">Filters</div>
+
+    {% for p, label, lo, hi in ranges %}
+    <div class="group">
+      <div class="group-head">{{ label }}</div>
+      <div class="opts">
+        <label class="opt">Min <input type="number" class="rng" step="any" name="{{ p }}_min" placeholder="{{ lo }}" value="{{ a.get(p ~ '_min', '') }}"></label>
+        <label class="opt">Max <input type="number" class="rng" step="any" name="{{ p }}_max" placeholder="{{ hi }}" value="{{ a.get(p ~ '_max', '') }}"></label>
+      </div>
+    </div>
+    {% endfor %}
+
+    <div class="group">
+      <div class="group-head">Passed Keystone</div>
+      <div class="opts">
+        {% for v in passed %}
+        <label class="opt"><input type="checkbox" name="passed" value="{{ v }}" {{ 'checked' if v in pick_passed }}> {{ v }}</label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="group-head">School</div>
+      <div class="opts">
+        {% for s in schools %}
+        <label class="opt"><input type="checkbox" name="school" value="{{ s }}" {{ 'checked' if s in pick_schools }}> {{ s }}</label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="group-head">Grade</div>
+      <div class="opts">
+        {% for g in grades %}
+        <label class="opt"><input type="checkbox" name="grade" value="{{ g }}" {{ 'checked' if g|string in pick_grades }}> {{ g }}</label>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title">Display</div>
+    <div class="opts">
+      <label class="opt"><input type="checkbox" name="clump" value="1" {{ 'checked' if clump }}> Clump nearby points</label>
+    </div>
+  </div>
+
+  <!-- Keep this button before the export buttons: pressing Enter in a box uses the first submit button -->
+  <div class="sec">
+    <button class="chip" type="submit">Refresh now</button>
+    <div class="muted">{{ shown }} of {{ total }} points shown</div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title">Export</div>
+    <div class="opts">
+      <button class="chip" type="submit" formaction="/export/map" data-export>Map (.html)</button>
+      <button class="chip" type="submit" formaction="/export/data" data-export>Data (.xlsx)</button>
+    </div>
+  </div>
+
+  <input type="hidden" name="sent" value="1">
+  <input type="hidden" name="lat" value="{{ lat }}">
+  <input type="hidden" name="lng" value="{{ lng }}">
+  <input type="hidden" name="zoom" value="{{ zoom }}">
+</form>
+
+<form id="upload" method="post" action="/upload" enctype="multipart/form-data"></form>
+
+<script>
+  const panel = document.getElementById("panel");
+
+  // Copy the map's current camera position into the hidden fields
+  function syncView() {
+    const mapObj = window["{{ map_name }}"];
+    if (mapObj) {
+      const center = mapObj.getCenter();
+      panel.elements["lat"].value = center.lat.toFixed(6);
+      panel.elements["lng"].value = center.lng.toFixed(6);
+      panel.elements["zoom"].value = mapObj.getZoom();
+    }
+  }
+
+  function syncAndSubmit() {
+    syncView();
+    panel.submit();
+  }
+
+  // Auto-submit whenever any filter, radio, or checkbox changes
+  panel.addEventListener("change", (e) => {
+    if (e.target.name === "file") return;
+    // Switching data source starts fresh (the other data has different schools and grades)
+    if (e.target.name === "src") {
+      location.search = "?src=" + encodeURIComponent(e.target.value);
+      return;
+    }
+    syncAndSubmit();
+  });
+
+  // Refresh reloads the map. The export buttons submit to their own address (a file download).
+  panel.addEventListener("submit", (e) => {
+    if (e.submitter && e.submitter.dataset.export !== undefined) {
+      syncView();
+      return;
+    }
+    e.preventDefault();
+    syncAndSubmit();
+  });
+
+  // Auto-submit the upload form as soon as a CSV file is picked
+  document.querySelector('input[name="file"]').addEventListener("change", () => {
+    document.getElementById("upload").submit();
+  });
+
+  // Clicking a clump lists every student in it (only exists when clumping is on)
+  window.addEventListener("load", () => {
+    const map = window["{{ map_name }}"];
+    const clumps = window["{{ cluster_name }}"];
+    if (!clumps) return;
+    clumps.on("clusterclick", (e) => {
+      const students = e.layer.getAllChildMarkers().map((m) => {
+        const c = m.getPopup().getContent();
+        return typeof c === "string" ? c : c.innerHTML;
+      });
+      L.popup({ maxWidth: 320, maxHeight: 300 })
+        .setLatLng(e.layer.getLatLng())
+        .setContent("<b>" + students.length + " students</b><hr>" + students.join("<hr>"))
+        .openOn(map);
+    });
+  });
+</script>

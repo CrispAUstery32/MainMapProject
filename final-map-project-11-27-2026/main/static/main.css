@@ -1,0 +1,45 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  color: #ffffff;
+  padding: 9px;
+  overflow: hidden;
+}
+
+html {
+  overflow: hidden;
+}
+
+#bg-video {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  z-index: -1;
+}
+
+/* Optional dark tint over the video to keep text easy to read */
+.home-content {
+  position: relative;
+  min-height: 100vh;
+  padding: 2rem;
+}
+
+.screen-anchor-right {
+  position: absolute;
+  right: 0;
+  top: 40%;
+  transform: translateY(-30%);
+  z-index: 1000;
+
+  /* Keeps the box from shifting when text overflows */
+  max-width: 52%; /* Change this to the widest you want the box to get */
+  overflow-wrap: break-word; /* Forces long words/lines to wrap to the next line */
+  padding: 100px 15px;
+}
