@@ -1,4 +1,4 @@
-import pandas as pd, folium , AddresToCordinates, subprocess, threading
+import pandas as pd, folium , AddresToCordinates, subprocess, threading, tempfile
 from app import projectdata
 from tkinter import filedialog
 import sys
@@ -38,9 +38,14 @@ def main():
     projectdata(start, Info)                    # keep this as the last line
 
 
+import tempfile
+
 def open_window():
-    # Edge in app mode: its own window, no tabs or address bar
-    subprocess.Popen(f"start msedge --app={URL} --window-size=1280,800", shell=True)
+    temp_profile = Path(tempfile.gettempdir()) / "MyFlaskAppEdgeProfile"
+    subprocess.Popen(
+        f'start msedge --app={URL} --window-size=1280,800 --user-data-dir="{temp_profile}"',
+        shell=True
+    )
 
 if __name__ == "__main__":
     try:
