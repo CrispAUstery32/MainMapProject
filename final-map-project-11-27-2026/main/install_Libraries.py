@@ -9,6 +9,7 @@ REQUIRED_PACKAGES = {
     "branca": "branca",
     "openpyxl": "openpyxl",
     "pandas": "pandas",
+    "geopandas": "geopandas",
 }
 
 def check_and_install():
