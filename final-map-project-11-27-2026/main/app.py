@@ -58,7 +58,6 @@ function (cluster) {
 """
 
 _sets = {}            # source name -> dict of columns; chosen files are added under their file name
-_start, _zoom, _source = [39.85, -75.37], 10, None
 _leave = None         # timer that ends the program shortly after the last page closes
 
 
@@ -66,7 +65,7 @@ def projectdata(start, data=None, zoom=10, source=None):
     """data = dict of columns. source = optional function returning fresh data on every refresh."""
     global _start, _zoom, _source
     _start, _zoom, _source = list(start), zoom, source
-    _sets[MAIN] = data if data is not None else _sample()
+    _sets[MAIN] = data
     app.run(debug=False, use_reloader=False)
 
 
@@ -84,30 +83,6 @@ def _miles(y1, x1, y2, x2):
          + math.cos(y1 * p) * math.cos(y2 * p) * math.sin((x2 - x1) * p / 2) ** 2)
     return 3958.8 * 2 * math.asin(math.sqrt(a))
 
-
-def _sample(n=60):
-    rnd = random.Random(7)
-    cols = {}
-    for i in range(n):
-        school = rnd.choice(list(SCHOOLS))
-        sy, sx = SCHOOLS[school]
-        y, x = sy + rnd.uniform(-0.04, 0.04), sx + rnd.uniform(-0.05, 0.05)
-        km, kr, kb = rnd.randint(900, 1600), rnd.randint(900, 1600), rnd.randint(900, 1600)
-        sm, sr = rnd.randint(300, 800), rnd.randint(300, 800)
-        passed = "Yes" if min(km, kr, kb) >= 1100 else "No"
-        row = {
-            "First Name": rnd.choice(FIRST), "Last Name": rnd.choice(LAST),
-            "Grade Level": rnd.randint(9, 12), "GPA": round(rnd.uniform(1, 4), 2),
-            "Keystone Math": km, "Keystone Reading": kr, "Keystone Biology": kb,
-            "Passed Keystone": passed, "Act 158 Compliant (Simulated)": passed,
-            "SAT Math": sm, "SAT Reading": sr, "SAT Total": sm + sr,
-            "Street Address": f"Fictional Address {i + 1}", "City": "Chester", "State": "PA",
-            "Postal Code": 19013, LAT: round(y, 6), LON: round(x, 6),
-            DIST: round(_miles(y, x, sy, sx), 2), "Student ID": 10001 + i, "School": school,
-        }
-        for k, v in row.items():
-            cols.setdefault(k, []).append(v)
-    return cols
 
 
 # ---------------- file upload (CSV) ----------------
