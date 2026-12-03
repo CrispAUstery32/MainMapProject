@@ -6,6 +6,14 @@
   <title>Map Project</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='main.css') }}">
   <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+  <style>
+    /* the two buttons under the welcome text */
+    .home-buttons { display: flex; gap: 12px; margin-top: 24px; justify-content: center;}
+    .home-btn { display: inline-block; padding: 10px 180px; border-radius: 34px;
+                background: #4682B4; color: #00008b; font-weight: 600; text-decoration: none;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+    .home-btn:hover { background: #4683b4ab; }
+  </style>
 </head>
 <body>
   {% include "topbar.html" %}
@@ -15,12 +23,22 @@
   </video>
 
   <div class="screen-anchor-right">
+    <center>
     <main class="home-content">
       <h1>Welcome to a new way to view student information</h1>
       <br>
-      <p>With this project you will be able to visually see and filter student information, while being able to export the
-         map as HTML and the data as Excel or CSV</p>
+      <h2>With this project you will be able to visually see and filter student information, while being able to export the
+         map as HTML and the data as Excel or CSV</h2>
+        <br>
+        <br>
+        <h1>To continue click the buttons below or in the top bar</h2>
+      <div class="home-buttons">
+        <a class="home-btn" href="/map" >Map</a>
+        <a class="home-btn" href="/about">About Me</a>
+        
+      </div>
     </main>
+    </center>
   </div>
 </body>
 </html>
